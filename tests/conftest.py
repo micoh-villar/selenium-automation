@@ -26,6 +26,8 @@ WHAT YOU SHOULD NOT EDIT
 
 from __future__ import annotations
 
+import os
+import logging
 import pytest
 from selenium import webdriver
 from selenium.webdriver.chrome.options import Options as ChromeOptions
