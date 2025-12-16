@@ -1,0 +1,21 @@
+# Byte-compiled / cache
+__pycache__/
+*.py[cod]
+
+# Virtual environment
+.venv/
+
+# Pytest cache
+.pytest_cache/
+
+# IDE / editor
+.vscode/
+.idea/
+.DS_Store
+
+# Selenium artifacts
+screenshots/
+
+# Cursor/VS Code workspace metadata
+.cursor/
+
