@@ -27,15 +27,16 @@ WHAT YOU SHOULD NOT EDIT
 # ============================================================
 
 # TODO: UPDATE THIS TO YOUR APPLICATION'S BASE URL
-BASE_URL: str = "https://example.com"
+BASE_URL: str = "https://suppliersportal.macrosoft.services/"
 
 # TODO: UPDATE THIS IF YOU WANT A DIFFERENT DEFAULT TIMEOUT (IN SECONDS)
-EXPLICIT_WAIT_TIMEOUT: int = 10
+EXPLICIT_WAIT_TIMEOUT: int = 2
 
 # TODO: UPDATE THIS IF YOU WANT TO USE A DIFFERENT BROWSER
 # Supported values in this template: "chrome"
 BROWSER: str = "chrome"
-
+# USER-CONFIGURABLE SETTINGS
+HEADLESS: bool = False
 
 # ============================================================
 # INTERNAL CONSTANTS (DO NOT MODIFY)
@@ -46,3 +47,4 @@ BROWSER: str = "chrome"
 DEFAULT_BASE_URL = BASE_URL
 DEFAULT_WAIT_TIMEOUT = EXPLICIT_WAIT_TIMEOUT
 DEFAULT_BROWSER = BROWSER
+DEFAULT_HEADLESS = HEADLESS

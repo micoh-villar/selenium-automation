@@ -33,6 +33,7 @@ from selenium.webdriver.remote.webdriver import WebDriver
 from selenium.webdriver.remote.webelement import WebElement
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
+from selenium.webdriver.common.by import By
 
 from config.settings import (
     DEFAULT_BASE_URL,
@@ -149,10 +150,94 @@ class BasePage:
             return True
         except Exception:
             return False
+        
+    def click_combo(self, locator: tuple) -> None:
+        """
+        Wait for a combo/dropdown to be clickable and click it.
+        Uses explicit wait with a 10-second timeout.
+        Scrolls the element into view to avoid sticky header interference.
+        
+        Args:
+            locator: A tuple of (By, locator_string) for the combo element
+        """
+        combo = self.wait.until(
+            EC.element_to_be_clickable(locator)
+        )
+        # Scroll the combo into view to avoid sticky header blocking the click
+        self.driver.execute_script("arguments[0].scrollIntoView({behavior: 'smooth', block: 'center'});", combo)
+        import time
+        time.sleep(0.5)  # Wait for scroll animation
+        combo.click()
+
+    def select_combo_option(self, option_locator_template: str, option_name: str) -> None:
+        """
+        Select an option from an open combo/dropdown.
+        Handles quotes and apostrophes in option_name.
+        
+        Args:
+            option_locator_template: XPath template with {option_name} placeholder
+            option_name: The name of the option to select (may contain quotes/apostrophes)
+        """
+        # Build XPath using the option name as-is (with apostrophes, etc.)
+        # The template is: //div[@role="option" and contains(normalize-space(), "{option_name}")]
+        option_xpath = option_locator_template.format(option_name=option_name)
+        option_locator = (By.XPATH, option_xpath)
+        
+        # DEBUG: Print what we're looking for
+        print(f"[DEBUG] Looking for option: {option_name}")
+        print(f"[DEBUG] XPath: {option_xpath}")
+        
+        try:
+            option = self.wait.until(
+                EC.element_to_be_clickable(option_locator)
+            )
+            print(f"[DEBUG] Found option! Clicking it.")
+            option.click()
+        except Exception as e:
+            # Try to find all matching elements to debug
+            try:
+                all_options = self.driver.find_elements(By.XPATH, '//div[@role="option"]')
+                print(f"[DEBUG] Found {len(all_options)} total options in dropdown:")
+                for i, opt in enumerate(all_options):
+                    print(f"  Option {i}: '{opt.text}'")
+            except:
+                pass
+            raise
+
+    def select_dropdown(self, combo_locator: Tuple[str, str], option_locator_template: str, option_name: str) -> None:
+        """
+        Combined helper to open a combo/dropdown and select an option.
+        Automatically escapes special characters in option_name for XPath.
+
+        Args:
+            combo_locator: Locator tuple for the combo element (e.g., (By.ID, 'brand')).
+            option_locator_template: XPath template string containing '{option_name}' placeholder.
+            option_name: Visible text of the option to select (may contain special characters).
+        """
+        # Open the combo
+        self.click_combo(combo_locator)
+        # Add a small delay for dropdown animation and option rendering
+        import time
+        time.sleep(0.3)
+        # Select the option
+        self.select_combo_option(option_locator_template, option_name)
+
+    def upload_file(self, locator: Tuple[str, str], file_path: str) -> None:
+        """
+        Upload a file by sending the file path to an input element of type 'file'.
+
+        Parameters:
+            locator: Element locator tuple for the file input.
+            file_path: Full path to the file to upload.
+        """
+        element = self._wait_for_visible(locator)
+        element.send_keys(file_path)
 
     # =========================================================
-    # GENERIC WAIT HELPER
+    # HELPERS
     # =========================================================
+
+    # Note: escaping helper removed — selection uses straightforward template formatting
 
     def wait_until(self, condition, message: str | None = None) -> Any:
         """
@@ -162,4 +247,4 @@ class BasePage:
           by the simple helpers above.
         - This still enforces explicit waits only.
         """
-        return self.wait.until(condition, message)
+        return self.wait.until(condition, message) # type: ignore

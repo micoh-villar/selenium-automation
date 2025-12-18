@@ -2,6 +2,8 @@
 __pycache__/
 *.py[cod]
 
+login_data.py
+
 # Virtual environment
 .venv/
 
